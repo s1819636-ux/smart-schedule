@@ -1,0 +1,701 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Schedule V3.0</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #0b1020;
+    color: white;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 25px;
+}
+
+.app {
+    max-width: 750px;
+    margin: auto;
+}
+
+h1 {
+    color: #b49aff;
+    text-align: center;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #a0a9bf;
+    text-align: center;
+}
+
+.panel {
+    background: #171d32;
+    padding: 22px;
+    border-radius: 18px;
+    margin: 20px 0;
+    border: 1px solid #30354b;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.stat {
+    background: #171d32;
+    padding: 20px 8px;
+    border-radius: 15px;
+    text-align: center;
+    border: 1px solid #30354b;
+}
+
+.number {
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+#total {
+    color: #b49aff;
+}
+
+#completed {
+    color: #34d399;
+}
+
+#remaining {
+    color: #60a5fa;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    background: #0b1020;
+    color: white;
+    border: 1px solid #414963;
+    border-radius: 10px;
+    color-scheme: dark;
+    font-family: Arial;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+button {
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: #7950dc;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    filter: brightness(1.2);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.full {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.progress {
+    background: #30354b;
+    height: 12px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#progressBar {
+    background: linear-gradient(90deg, #7950dc, #c084fc);
+    width: 0%;
+    height: 100%;
+    transition: width 0.4s;
+}
+
+#percent {
+    color: #b49aff;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.task {
+    background: #171d32;
+    border: 1px solid #30354b;
+    border-right: 4px solid #a78bfa;
+    padding: 18px;
+    margin: 12px 0;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+.finished {
+    border-right-color: #34d399;
+}
+
+.finished .taskName {
+    text-decoration: line-through;
+    color: #8791a8;
+}
+
+.details {
+    color: #a0a9bf;
+    margin: 12px 0;
+}
+
+.complete {
+    background: #167c59;
+}
+
+.edit {
+    background: #2563eb;
+}
+
+.delete {
+    background: #be3455;
+}
+
+.task button {
+    margin: 4px;
+}
+
+.assistant {
+    border: 1px solid #7950dc;
+    box-shadow: 0 0 20px #7950dc22;
+}
+
+.assistant h2 {
+    color: #b49aff;
+}
+
+.planItem {
+    background: #0b1020;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border-right: 4px solid #a78bfa;
+}
+
+.rest {
+    border-right-color: #34d399;
+    color: #34d399;
+}
+
+#status, #message {
+    color: #34d399;
+    font-size: 14px;
+}
+
+label {
+    display: block;
+    margin-top: 10px;
+    color: #c5c9d6;
+}
+
+footer {
+    text-align: center;
+    color: #8791a8;
+    margin-top: 30px;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<h1>SMART SCHEDULE</h1>
+<p class="subtitle">مساحتك الذكية لتنظيم الوقت والمهام</p>
+
+<div class="stats">
+    <div class="stat">
+        <div class="number" id="total">0</div>
+        جميع المهام
+    </div>
+
+    <div class="stat">
+        <div class="number" id="completed">0</div>
+        المكتملة
+    </div>
+
+    <div class="stat">
+        <div class="number" id="remaining">0</div>
+        المتبقية
+    </div>
+</div>
+
+<div class="panel">
+    <h3>نسبة الإنجاز</h3>
+    <p id="percent">0%</p>
+    <div class="progress">
+        <div id="progressBar"></div>
+    </div>
+</div>
+
+<div class="panel assistant">
+
+    <h2>🤖 SMART ASSISTANT</h2>
+
+    <p>أخبريني بالمواد والوقت المتاح وسأنظم جدول مذاكرتك.</p>
+
+    <label>المواد الدراسية</label>
+
+    <textarea id="subjects"
+    placeholder="الكيمياء، الرياضيات، اللغة العربية"></textarea>
+
+    <label>وقت بداية المذاكرة</label>
+    <input id="start" type="time" value="16:00">
+
+    <label>وقت نهاية المذاكرة</label>
+    <input id="end" type="time" value="21:00">
+
+    <label>مدة الراحة بين المواد</label>
+
+    <select id="rest">
+        <option value="10">10 دقائق</option>
+        <option value="15" selected>15 دقيقة</option>
+        <option value="20">20 دقيقة</option>
+        <option value="30">30 دقيقة</option>
+    </select>
+
+    <label>يوم المذاكرة</label>
+
+    <select id="studyDay">
+        <option>السبت</option>
+        <option>الأحد</option>
+        <option>الاثنين</option>
+        <option>الثلاثاء</option>
+        <option>الأربعاء</option>
+        <option>الخميس</option>
+        <option>الجمعة</option>
+    </select>
+
+    <button class="full" onclick="generatePlan()">
+        ✨ إنشاء جدول المذاكرة
+    </button>
+
+    <p id="message"></p>
+
+    <div id="plan"></div>
+
+    <button id="savePlanButton"
+    class="full complete"
+    onclick="savePlan()" hidden>
+        إضافة الجدول إلى مهامي
+    </button>
+
+</div>
+
+<div class="panel">
+
+    <h2>إضافة مهمة جديدة</h2>
+
+    <input id="task" placeholder="اكتبي المهمة">
+
+    <select id="day">
+        <option>السبت</option>
+        <option>الأحد</option>
+        <option>الاثنين</option>
+        <option>الثلاثاء</option>
+        <option>الأربعاء</option>
+        <option>الخميس</option>
+        <option>الجمعة</option>
+    </select>
+
+    <input id="time" type="time">
+
+    <button id="addButton" class="full" onclick="addTask()">
+        + إضافة المهمة
+    </button>
+
+    <p id="status"></p>
+
+</div>
+
+<h2>مهامي الأسبوعية</h2>
+
+<select id="filter" onchange="showTasks()">
+    <option value="all">جميع الأيام</option>
+    <option>السبت</option>
+    <option>الأحد</option>
+    <option>الاثنين</option>
+    <option>الثلاثاء</option>
+    <option>الأربعاء</option>
+    <option>الخميس</option>
+    <option>الجمعة</option>
+</select>
+
+<div id="tasks"></div>
+
+<footer>SMART SCHEDULE • VERSION 3.0</footer>
+
+</div>
+
+<script>
+
+let tasks = [];
+let editingIndex = -1;
+let studyPlan = [];
+let planDay = "";
+
+try {
+    let saved = JSON.parse(
+        localStorage.getItem("smartTasks")
+    );
+
+    if (Array.isArray(saved)) {
+        tasks = saved.map(t => ({
+            ...t,
+            done: t.done === true
+        }));
+    }
+} catch {
+    tasks = [];
+}
+
+function saveTasks() {
+    try {
+        localStorage.setItem(
+            "smartTasks",
+            JSON.stringify(tasks)
+        );
+
+        document.getElementById("status").textContent =
+            "تم الحفظ تلقائياً ✓";
+
+        return true;
+    } catch {
+        document.getElementById("status").textContent =
+            "تعذر الحفظ الدائم";
+
+        return false;
+    }
+}
+
+function addTask() {
+
+    let task = document.getElementById("task").value.trim();
+    let day = document.getElementById("day").value;
+    let time = document.getElementById("time").value;
+
+    if (!task || !time) {
+        alert("اكتبي المهمة وحددي الوقت");
+        return;
+    }
+
+    if (editingIndex === -1) {
+        tasks.push({task, day, time, done: false});
+    } else {
+        tasks[editingIndex] = {
+            ...tasks[editingIndex],
+            task, day, time
+        };
+    }
+
+    saveTasks();
+    resetForm();
+    showTasks();
+}
+
+function showTasks() {
+
+    let container = document.getElementById("tasks");
+    let filter = document.getElementById("filter").value;
+
+    container.textContent = "";
+
+    tasks.forEach(function(t, index) {
+
+        if (filter !== "all" && t.day !== filter) {
+            return;
+        }
+
+        let item = document.createElement("div");
+
+        item.className = t.done
+            ? "task finished"
+            : "task";
+
+        let name = document.createElement("div");
+        name.className = "taskName";
+        name.textContent = t.task;
+
+        let details = document.createElement("div");
+        details.className = "details";
+        details.textContent = t.day + " | " + t.time;
+
+        let complete = document.createElement("button");
+        complete.className = "complete";
+
+        complete.textContent = t.done
+            ? "إلغاء الإنجاز"
+            : "✓ تم الإنجاز";
+
+        complete.onclick = function() {
+            tasks[index].done = !tasks[index].done;
+            saveTasks();
+            showTasks();
+        };
+
+        let edit = document.createElement("button");
+        edit.className = "edit";
+        edit.textContent = "تعديل";
+
+        edit.onclick = function() {
+            editTask(index);
+        };
+
+        let remove = document.createElement("button");
+        remove.className = "delete";
+        remove.textContent = "حذف";
+
+        remove.onclick = function() {
+            tasks.splice(index, 1);
+            resetForm();
+            saveTasks();
+            showTasks();
+        };
+
+        item.append(name, details, complete, edit, remove);
+        container.appendChild(item);
+    });
+
+    if (!container.children.length) {
+        container.textContent = "لا توجد مهام";
+    }
+
+    updateStats();
+}
+
+function editTask(index) {
+
+    editingIndex = index;
+
+    document.getElementById("task").value =
+        tasks[index].task;
+
+    document.getElementById("day").value =
+        tasks[index].day;
+
+    document.getElementById("time").value =
+        tasks[index].time;
+
+    document.getElementById("addButton").textContent =
+        "حفظ التعديلات";
+
+    document.getElementById("task").focus();
+}
+
+function resetForm() {
+
+    editingIndex = -1;
+
+    document.getElementById("task").value = "";
+    document.getElementById("time").value = "";
+
+    document.getElementById("addButton").textContent =
+        "+ إضافة المهمة";
+}
+
+function updateStats() {
+
+    let total = tasks.length;
+    let completed = tasks.filter(t => t.done).length;
+
+    let percent = total
+        ? Math.round(completed / total * 100)
+        : 0;
+
+    document.getElementById("total").textContent = total;
+
+    document.getElementById("completed").textContent =
+        completed;
+
+    document.getElementById("remaining").textContent =
+        total - completed;
+
+    document.getElementById("percent").textContent =
+        percent + "%";
+
+    document.getElementById("progressBar").style.width =
+        percent + "%";
+}
+
+// SMART ASSISTANT
+
+function toMinutes(time) {
+    let parts = time.split(":").map(Number);
+    return parts[0] * 60 + parts[1];
+}
+
+function formatTime(minutes) {
+
+    let hours = Math.floor(minutes / 60);
+    let mins = minutes % 60;
+
+    return String(hours).padStart(2, "0")
+        + ":" +
+        String(mins).padStart(2, "0");
+}
+
+function generatePlan() {
+
+    let subjects = document.getElementById("subjects")
+        .value.split(/[,،\n]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+    let start = toMinutes(
+        document.getElementById("start").value
+    );
+
+    let end = toMinutes(
+        document.getElementById("end").value
+    );
+
+    let rest = Number(
+        document.getElementById("rest").value
+    );
+
+    let message = document.getElementById("message");
+    let plan = document.getElementById("plan");
+    let saveButton = document.getElementById("savePlanButton");
+
+    studyPlan = [];
+    plan.textContent = "";
+    saveButton.hidden = true;
+
+    if (!subjects.length ||
+        !Number.isFinite(start) ||
+        !Number.isFinite(end) ||
+        end <= start) {
+
+        message.textContent =
+            "تأكدي من المواد ووقت البداية والنهاية";
+        return;
+    }
+
+    let available =
+        end - start - rest * (subjects.length - 1);
+
+    if (available < subjects.length * 10) {
+        message.textContent =
+            "الوقت قصير. زيدي الوقت أو قللي عدد المواد.";
+        return;
+    }
+
+    let duration = Math.floor(
+        available / subjects.length
+    );
+
+    let extra = available % subjects.length;
+    let current = start;
+
+    planDay = document.getElementById("studyDay").value;
+
+    subjects.forEach(function(subject, index) {
+
+        let length = duration + (index < extra ? 1 : 0);
+
+        studyPlan.push({
+            name: subject,
+            start: current,
+            end: current + length,
+            rest: false
+        });
+
+        current += length;
+
+        if (index < subjects.length - 1) {
+
+            studyPlan.push({
+                name: "استراحة",
+                start: current,
+                end: current + rest,
+                rest: true
+            });
+
+            current += rest;
+        }
+    });
+
+    studyPlan.forEach(function(p) {
+
+        let item = document.createElement("div");
+
+        item.className = p.rest
+            ? "planItem rest"
+            : "planItem";
+
+        item.textContent =
+            (p.rest ? "☕ " : "📚 ") +
+            p.name + " | " +
+            formatTime(p.start) + " - " +
+            formatTime(p.end) + " | " +
+            (p.end - p.start) + " دقيقة";
+
+        plan.appendChild(item);
+    });
+
+    message.textContent = "تم إنشاء جدولك بنجاح ✓";
+    saveButton.hidden = false;
+}
+
+function savePlan() {
+
+    if (!studyPlan.length) {
+        return;
+    }
+
+    studyPlan.forEach(function(p) {
+
+        tasks.push({
+            task: p.name + " (" +
+                (p.end - p.start) + " دقيقة)",
+            day: planDay,
+            time: formatTime(p.start),
+            done: false
+        });
+    });
+
+    let saved = saveTasks();
+
+    document.getElementById("filter").value = "all";
+
+    showTasks();
+
+    studyPlan = [];
+
+    document.getElementById("savePlanButton").hidden = true;
+
+    document.getElementById("message").textContent =
+        saved
+        ? "تمت إضافة الجدول وحفظه ✓"
+        : "تمت إضافة الجدول، لكن تعذر الحفظ الدائم";
+}
+
+showTasks();
+
+</script>
+
+</body>
+</html>
